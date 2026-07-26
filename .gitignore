@@ -1,0 +1,22 @@
+# Compiled class files
+*.class
+out/
+bin/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.ipr
+
+# Generated at runtime (customer receipts / CSV exports)
+receipts/*.txt
+exports/*.csv
+
+# OS files
+Thumbs.db
+.DS_Store
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat
+config.bat
+node_modules

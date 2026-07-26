@@ -1,0 +1,361 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{font-family:var(--font-sans);padding:14px 0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.progress-wrap{flex:1;min-width:180px}
+.progress-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.progress-track{height:6px;background:var(--color-border-tertiary);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:#166534;transition:width .4s}
+.progress-count{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+
+.step-list{display:flex;flex-direction:column;gap:0}
+.step-connector{width:2px;height:12px;background:var(--color-border-tertiary);margin-left:20px}
+
+.step-row{display:flex;gap:12px;align-items:flex-start}
+.step-badge{width:42px;height:42px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;cursor:pointer;transition:opacity .15s}
+.step-badge:hover{opacity:.85}
+.badge-num{font-size:13px;font-weight:500;color:#fff;line-height:1}
+.badge-lbl{font-size:9px;color:rgba(255,255,255,.8);line-height:1;margin-top:1px}
+
+.step-card{flex:1;border-radius:var(--border-radius-lg);border:1px solid var(--color-border-tertiary);overflow:hidden;background:var(--color-background-primary);transition:border-color .2s}
+.step-card.done{border-color:#166534;background:var(--color-background-success)}
+.step-card.active{border-color:#1d4ed8}
+
+.step-head{padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.step-head-left{flex:1}
+.step-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.step-meta{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);margin-top:1px}
+.step-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500}
+.step-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.check-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.check-btn.done{background:#166534;border-color:#166534}
+.check-btn svg{display:none}
+.check-btn.done svg{display:block}
+.chevron{transition:transform .2s;color:var(--color-text-tertiary)}
+.step-body{display:none;padding:0 14px 14px}
+.step-body.open{display:block}
+
+.divider{height:1px;background:var(--color-border-tertiary);margin:8px 0}
+.why-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.why-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:11px}
+.why-text{font-size:12px;color:var(--color-text-secondary);line-height:1.6}
+.why-text strong{color:var(--color-text-primary);font-weight:500}
+
+.difficulty{display:flex;gap:2px;align-items:center;margin-left:4px}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.on{background:currentColor}
+.dot.off{background:var(--color-border-secondary)}
+
+.cls-grid{display:grid;gap:8px;margin-top:10px}
+.cls-grid.cols2{grid-template-columns:1fr 1fr}
+.cls-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.cls-grid.cols1{grid-template-columns:1fr}
+
+.cls-card{border-radius:8px;overflow:hidden;border:1px solid var(--color-border-tertiary)}
+.cls-header{padding:7px 10px;display:flex;align-items:center;gap:6px}
+.cls-name{font-size:12px;font-weight:500}
+.cls-stereo{font-size:10px;font-style:italic;opacity:.75}
+.cls-pkg{font-size:10px;font-family:var(--font-mono);margin-left:auto;padding:1px 5px;border-radius:3px;opacity:.8}
+.cls-body{padding:6px 10px 8px;background:var(--color-background-secondary)}
+.s-lbl{font-size:10px;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--color-text-tertiary);margin:4px 0 2px}
+.s-lbl:first-child{margin-top:0}
+.f-row{font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-row.abs{font-style:italic;color:var(--color-text-danger)}
+.cls-note{margin-top:5px;font-size:11px;color:var(--color-text-tertiary);font-style:italic;line-height:1.5}
+
+.concept-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cc{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+
+.tip-box{margin-top:10px;padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.6;border-left:3px solid}
+.tip-box.tip{background:var(--color-background-success);color:var(--color-text-success);border-color:#166534}
+.tip-box.warn{background:var(--color-background-warning);color:var(--color-text-warning);border-color:#854f0b}
+.tip-box.info{background:var(--color-background-info);color:var(--color-text-info);border-color:#1d4ed8}
+</style>
+
+<div class="root">
+<div class="top-bar">
+  <div>
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Fuel &amp; Feast — Student Build Order</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">14 classes · easiest first · tick each step as you finish</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">Your progress</div>
+    <div class="progress-track"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+    <div class="progress-count" id="pcnt">0 / 8 steps done</div>
+  </div>
+</div>
+
+<div class="step-list" id="steps"></div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    num:1, label:"Model", color:"#b45309", bg:"#fef3c7",
+    title:"FuelItem  &  ShopItem",
+    pkg:"package model",
+    difficulty:1,
+    tags:[{t:"model",c:"#b45309",bg:"#fef3c7"},{t:"encapsulation",c:"#0f766e",bg:"#d1fae5"},{t:"getters/setters",c:"#374151",bg:"#f3f4f6"}],
+    why:"Start here. These are the simplest classes in the whole project — just private fields, a constructor, getters, setters, and two tiny helper methods. No imports except basic Java. You will understand encapsulation hands-on in 20 minutes.",
+    tip:{type:"tip", text:"Write FuelItem first, then ShopItem. They are almost identical in structure — once you write one, the second takes half the time."},
+    concepts:["private fields","constructor","getters","setters","helper methods"],
+    classes:[
+      { name:"FuelItem", stereo:"model", pkg:"model", color:"#b45309", bg:"#fef3c7",
+        fields:["- fuelType : String","- pricePerLitre : double","- tankCapacity : double","- currentLevel : double"],
+        methods:["+ FuelItem(type,price,cap,level)","+ getters / setters (all fields)","+ getLevelPercent() : double","+ isLowAlert() : boolean","+ deduct(litres:double) : void"],
+        note:"getLevelPercent = currentLevel/tankCapacity × 100. isLowAlert = percent < 10." },
+      { name:"ShopItem", stereo:"model", pkg:"model", color:"#0f766e", bg:"#d1fae5",
+        fields:["- itemName : String","- price : double","- stockQty : int","- category : String"],
+        methods:["+ ShopItem(name,price,qty,cat)","+ getters / setters (all fields)","+ isInStock() : boolean","+ reduceStock(qty:int) : void","+ addStock(qty:int) : void"],
+        note:"isInStock = stockQty > 0. reduceStock and addStock just add/subtract." }
+    ]
+  },
+  {
+    num:2, label:"Model", color:"#be4b2a", bg:"#fff5f0",
+    title:"MenuItem  &  Order",
+    pkg:"package model",
+    difficulty:1,
+    tags:[{t:"model",c:"#be4b2a",bg:"#fff5f0"},{t:"object reference",c:"#7c3aed",bg:"#ede9fc"},{t:"encapsulation",c:"#0f766e",bg:"#d1fae5"}],
+    why:"Same structure as Step 1 but introduces your first object-to-object link: Order stores a MenuItem field. This teaches you how objects reference other objects — a key OOP idea. Write MenuItem first, then Order.",
+    tip:{type:"warn", text:"Write MenuItem BEFORE Order. Order has a field '- item : MenuItem' — if MenuItem does not exist yet, Order will show a red compile error."},
+    concepts:["object reference","composition","constructor chaining"],
+    classes:[
+      { name:"MenuItem", stereo:"model", pkg:"model", color:"#be4b2a", bg:"#fff5f0",
+        fields:["- name : String","- price : double","- available : boolean","- category : String"],
+        methods:["+ MenuItem(name,price,avail,cat)","+ getters / setters (all fields)","+ isAvailable() : boolean","+ getFormattedPrice() : String","+ toggleAvailability() : void"],
+        note:"getFormattedPrice: String.format(\"PKR %.2f\", price). toggleAvailability: available = !available." },
+      { name:"Order", stereo:"model", pkg:"model", color:"#be4b2a", bg:"#fff5f0",
+        fields:["- orderId : int","- item : MenuItem","- quantity : int","- status : String  {PENDING/READY}"],
+        methods:["+ Order(id,item,qty)","+ getters / setters (all fields)","+ markReady() : void","+ getTotal() : double","+ getSummary() : String"],
+        note:"Constructor sets status = \"PENDING\". getTotal = item.getPrice() × quantity." }
+    ]
+  },
+  {
+    num:3, label:"Utility", color:"#374151", bg:"#f3f4f6",
+    title:"Transaction",
+    pkg:"package util",
+    difficulty:1,
+    tags:[{t:"utility",c:"#374151",bg:"#f3f4f6"},{t:"LocalDateTime",c:"#1d4ed8",bg:"#dbeafe"},{t:"auto-timestamp",c:"#0f766e",bg:"#d1fae5"}],
+    why:"Another simple data class. The only new idea here is LocalDateTime.now() in the constructor — Java captures the current time automatically. After this step all 5 data classes are done and you are ready for OOP.",
+    tip:{type:"tip", text:"Import java.time.LocalDateTime at the top. The constructor body is just: this.timestamp = LocalDateTime.now(); — Java does the rest."},
+    concepts:["java.time.LocalDateTime","auto-timestamp","utility class"],
+    classes:[
+      { name:"Transaction", stereo:"utility", pkg:"util", color:"#374151", bg:"#f3f4f6",
+        fields:["- module : String","- itemName : String","- amount : double","- timestamp : LocalDateTime"],
+        methods:["+ Transaction(module,item,amount)","+ getters (all fields)","+ getSummary() : String"],
+        note:"No setter needed. Constructor sets timestamp = LocalDateTime.now() automatically." }
+    ]
+  },
+  {
+    num:4, label:"Exception", color:"#c0392b", bg:"#fef2f2",
+    title:"InsufficientStockException",
+    pkg:"package exception",
+    difficulty:2,
+    tags:[{t:"custom exception",c:"#c0392b",bg:"#fef2f2"},{t:"extends RuntimeException",c:"#374151",bg:"#f3f4f6"},{t:"super()",c:"#7c3aed",bg:"#ede9fc"}],
+    why:"Your first use of inheritance — but the easiest possible form. You extend RuntimeException and just add one extra field (availableQty). This teaches 'extends' and 'super()' before you see the full abstract class in Step 5.",
+    tip:{type:"info", text:"RuntimeException means you do NOT need to declare 'throws' in method signatures. This is called an unchecked exception — much easier to use."},
+    concepts:["extends","super()","custom exception","RuntimeException"],
+    classes:[
+      { name:"InsufficientStockException", stereo:"extends RuntimeException", pkg:"exception", color:"#c0392b", bg:"#fef2f2",
+        fields:["- message : String","- availableQty : double"],
+        methods:["+ InsufficientStockException(msg,avail)","+ getAvailableQty() : double","+ getMessage() : String"],
+        note:"Constructor: super(message); this.availableQty = avail; getMessage() is inherited from RuntimeException." }
+    ]
+  },
+  {
+    num:5, label:"Interface", color:"#7c3aed", bg:"#ede9fc",
+    title:"IReceiptPrintable",
+    pkg:"package logic",
+    difficulty:2,
+    tags:[{t:"interface",c:"#7c3aed",bg:"#ede9fc"},{t:"contract",c:"#0f766e",bg:"#d1fae5"},{t:"abstract methods",c:"#c0392b",bg:"#fef2f2"}],
+    why:"Interfaces are pure contracts — no fields, no method bodies. This is the shortest file in the project (8 lines) but teaches a big concept. Every class that implements this MUST have printReceipt() and generateReceipt().",
+    tip:{type:"tip", text:"In IntelliJ: right-click logic package → New → Java Class → change kind to Interface. Notice there is no constructor and no method bodies — just signatures followed by a semicolon."},
+    concepts:["interface","contract","implements","abstract method signature"],
+    classes:[
+      { name:"IReceiptPrintable", stereo:"«interface»", pkg:"logic", color:"#7c3aed", bg:"#ede9fc",
+        fields:[],
+        methods:["+ printReceipt() : void","+ generateReceipt() : String"],
+        note:"No fields. No constructor. No method bodies. Just two method signatures. This is a RULE — not an implementation." }
+    ]
+  },
+  {
+    num:6, label:"Abstract", color:"#5c4ec9", bg:"#ede9fc",
+    title:"ServiceUnit  (abstract class)",
+    pkg:"package logic",
+    difficulty:3,
+    tags:[{t:"abstract class",c:"#5c4ec9",bg:"#ede9fc"},{t:"implements interface",c:"#7c3aed",bg:"#ede9fc"},{t:"inheritance",c:"#374151",bg:"#f3f4f6"},{t:"ArrayList",c:"#0f766e",bg:"#d1fae5"}],
+    why:"This is the heart of your OOP design. ServiceUnit is abstract — it cannot be used directly, only extended. It implements IReceiptPrintable (from Step 5) and declares 3 abstract methods that its children MUST override. FuelStation, TuckShop, and Restaurant all inherit everything written here.",
+    tip:{type:"warn", text:"Do NOT try to create a 'new ServiceUnit()' object — it is abstract and will give a compile error. That is intentional — it is a blueprint, not an object."},
+    concepts:["abstract class","implements","abstract method","protected fields","inheritance","ArrayList<Transaction>"],
+    classes:[
+      { name:"ServiceUnit", stereo:"«abstract class»", pkg:"logic", color:"#5c4ec9", bg:"#ede9fc",
+        fields:["# unitName : String","# managerId : String","# totalRevenue : double","# transactionLog : ArrayList<Transaction>"],
+        methods:["+ ServiceUnit(name:String, id:String)",
+          "▸ processTransaction(item,qty) : double",
+          "▸ generateReceipt() : String",
+          "▸ displayStatus() : void",
+          "+ getTotalRevenue() : double","+ getUnitName() : String","+ printReceipt() : void"],
+        abs:["▸ processTransaction(item,qty) : double","▸ generateReceipt() : String","▸ displayStatus() : void"],
+        note:"▸ = abstract methods. Children must implement all three. printReceipt() is the concrete implementation of IReceiptPrintable." }
+    ]
+  },
+  {
+    num:7, label:"Logic", color:"#1a2340", bg:"#e8edf5",
+    title:"FuelStation  ·  TuckShop  ·  Restaurant",
+    pkg:"package logic",
+    difficulty:4,
+    tags:[{t:"extends ServiceUnit",c:"#5c4ec9",bg:"#ede9fc"},{t:"polymorphism",c:"#be4b2a",bg:"#fff5f0"},{t:"@Override",c:"#0f766e",bg:"#d1fae5"},{t:"throws",c:"#c0392b",bg:"#fef2f2"}],
+    why:"Now you extend ServiceUnit three times. Each subclass overrides the 3 abstract methods and adds its own specific methods. This is where polymorphism lives — processTransaction() does completely different things in each class even though it has the same name.",
+    tip:{type:"warn", text:"Write them one at a time — FuelStation first, test it, then TuckShop, then Restaurant. Do not create all three at once before testing any of them."},
+    concepts:["extends","@Override","polymorphism","throws exception","ArrayList seeding","super()"],
+    classes:[
+      { name:"FuelStation", stereo:"extends ServiceUnit", pkg:"logic", color:"#b45309", bg:"#fef3c7",
+        fields:["- fuelItems : ArrayList<FuelItem>","- lastSoldType : String","- lastSoldLitres : double","- lastSoldCost : double"],
+        methods:["+ FuelStation()","+ sellFuel(type,qty) : double","+ refillTank(type,qty) : void","+ checkLowAlert() : boolean","+ getFuelLevel(type) : double","▸ processTransaction(item,qty) : double","▸ generateReceipt() : String","▸ displayStatus() : void"],
+        note:"Seeds Petrol/Diesel/Hi-Octane in constructor. sellFuel throws InsufficientStockException." },
+      { name:"TuckShop", stereo:"extends ServiceUnit", pkg:"logic", color:"#0f766e", bg:"#d1fae5",
+        fields:["- inventory : ArrayList<ShopItem>","- billItems : ArrayList<String>","- billTotal : double","- lastBuyerName : String"],
+        methods:["+ TuckShop()","+ sellItem(name,qty) : double","+ addStock(name,qty) : void","+ getInventory() : ArrayList<ShopItem>","+ findItem(name) : ShopItem","▸ processTransaction(item,qty) : double","▸ generateReceipt() : String","▸ displayStatus() : void"],
+        note:"Seeds 6 ShopItems in constructor. sellItem throws InsufficientStockException." },
+      { name:"Restaurant", stereo:"extends ServiceUnit", pkg:"logic", color:"#be4b2a", bg:"#fff5f0",
+        fields:["- menu : ArrayList<MenuItem>","- activeOrders : ArrayList<Order>","- completedOrders : ArrayList<Order>","- orderCounter : int"],
+        methods:["+ Restaurant()","+ placeOrder(item,qty) : void","+ completeOrder(orderId) : void","+ getActiveOrders() : ArrayList<Order>","+ findMenuItem(name) : MenuItem","▸ processTransaction(item,qty) : double","▸ generateReceipt() : String","▸ displayStatus() : void"],
+        note:"Seeds 6 MenuItems. orderCounter starts at 1, auto-increments per order." }
+    ]
+  },
+  {
+    num:8, label:"GUI", color:"#1d4ed8", bg:"#dbeafe",
+    title:"MainDashboard · HomePanel · FuelPanel · ShopPanel · RestPanel",
+    pkg:"package gui",
+    difficulty:5,
+    tags:[{t:"JFrame",c:"#1d4ed8",bg:"#dbeafe"},{t:"JPanel",c:"#1d4ed8",bg:"#dbeafe"},{t:"CardLayout",c:"#374151",bg:"#f3f4f6"},{t:"Swing events",c:"#0f766e",bg:"#d1fae5"}],
+    why:"The final layer. Each panel takes a logic class in its constructor and wires up buttons to method calls. Build MainDashboard first (the JFrame container), then HomePanel (the 3-card home screen), then the 3 module panels one at a time.",
+    tip:{type:"info", text:"Build order within this step: MainDashboard → HomePanel → FuelPanel → ShopPanel → RestPanel. Test after each one. A panel that compiles but shows blank is fine — you will wire the logic in next."},
+    concepts:["extends JFrame","extends JPanel","CardLayout","ActionListener","JTable","JList","JProgressBar","exception handling in GUI"],
+    classes:[
+      { name:"MainDashboard", stereo:"extends JFrame", pkg:"gui", color:"#1d4ed8", bg:"#dbeafe",
+        fields:["- cardLayout : CardLayout","- mainPanel : JPanel","- fuelStation : FuelStation","- tuckShop : TuckShop","- restaurant : Restaurant"],
+        methods:["+ MainDashboard()","+ showScreen(name:String):void","+ main(args:String[]):void","- initPanels():void","- setupMenuBar():void"],
+        note:"Creates one instance each of FuelStation, TuckShop, Restaurant. Passes them to panels." },
+      { name:"HomePanel", stereo:"extends JPanel", pkg:"gui", color:"#1d4ed8", bg:"#dbeafe",
+        fields:["- dashboard : MainDashboard","- fuelCard : JPanel","- shopCard : JPanel","- restCard : JPanel"],
+        methods:["+ HomePanel(dash)","- makeCard(label,icon,action)","- addHoverEffect(card)","- buildLayout()","- onCardClick(screen)","- styleCard(p)"],
+        note:"GridLayout(1,3) with 3 coloured cards. MouseListener triggers showScreen()." },
+      { name:"FuelPanel", stereo:"extends JPanel", pkg:"gui", color:"#b45309", bg:"#fef3c7",
+        fields:["- station : FuelStation","- fuelCombo : JComboBox<String>","- qtyField : JTextField","- tankBar : JProgressBar"],
+        methods:["+ FuelPanel(station)","- onSellClicked()","- updateTankBar()","- showAlert(msg)","- showReceipt(text)","- buildLayout()"],
+        note:"Catches InsufficientStockException + NumberFormatException." },
+      { name:"ShopPanel", stereo:"extends JPanel", pkg:"gui", color:"#0f766e", bg:"#d1fae5",
+        fields:["- shop : TuckShop","- itemTable : JTable","- tableModel : DefaultTableModel","- qtyField : JTextField"],
+        methods:["+ ShopPanel(shop)","- onBuyClicked()","- refreshTable()","- showReceipt(text)","- showAlert(msg)","- buildLayout()"],
+        note:"JTable with 4 columns: Item, Category, Price, Stock. refreshTable() reloads on each sale." },
+      { name:"RestPanel", stereo:"extends JPanel", pkg:"gui", color:"#be4b2a", bg:"#fff5f0",
+        fields:["- rest : Restaurant","- menuList : JList<String>","- orderQueue : JList<String>","- qtyField : JTextField"],
+        methods:["+ RestPanel(rest)","- onOrderClicked()","- onCompleteClicked()","- refreshOrderList()","- showReceipt(text)","- buildLayout()"],
+        note:"JSplitPane: left = menu, right = order queue. Two buttons: Place Order, Mark Ready." }
+    ]
+  }
+];
+
+const done = new Set();
+
+function diffDots(level) {
+  let html = '<div class="difficulty">';
+  for(let i=1;i<=5;i++) html+=`<div class="dot ${i<=level?'on':'off'}" style="color:${i<=level?'#b45309':''}"></div>`;
+  return html+'</div>';
+}
+
+function renderCls(c) {
+  const hasF = c.fields && c.fields.length;
+  const hasM = c.methods && c.methods.length;
+  const absSet = new Set(c.abs||[]);
+  return `<div class="cls-card">
+    <div class="cls-header" style="background:${c.bg}">
+      <span class="cls-name" style="color:${c.color}">${c.name}</span>
+      <span class="cls-stereo" style="color:${c.color}">${c.stereo}</span>
+      <span class="cls-pkg" style="background:${c.color}22;color:${c.color}">${c.pkg}</span>
+    </div>
+    <div class="cls-body">
+      ${hasF?`<div class="s-lbl">Fields</div>${c.fields.map(f=>`<div class="f-row">${f}</div>`).join('')}`:''}
+      ${hasM?`<div class="s-lbl">Methods</div>${c.methods.map(m=>`<div class="f-row ${absSet.has(m)||m.startsWith('▸')?'abs':''}">${m}</div>`).join('')}`:''}
+      ${c.note?`<div class="cls-note">${c.note}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function render() {
+  const container = document.getElementById('steps');
+  container.innerHTML = '';
+  STEPS.forEach((s,i) => {
+    const isDone = done.has(i);
+    const colCount = s.classes.length >= 3 ? 'cols3' : s.classes.length === 2 ? 'cols2' : 'cols1';
+    container.innerHTML += `
+      ${i>0?'<div class="step-connector"></div>':''}
+      <div class="step-row">
+        <div class="step-badge" style="background:${s.color}" onclick="toggleStep(${i})">
+          <div class="badge-num">${s.num}</div>
+          <div class="badge-lbl">${s.label}</div>
+        </div>
+        <div class="step-card ${isDone?'done':''}" id="card-${i}">
+          <div class="step-head" onclick="toggleBody(${i})">
+            <div class="step-head-left">
+              <div class="step-title">${s.title}</div>
+              <div class="step-meta">${s.pkg}</div>
+              <div class="step-tags">
+                ${s.tags.map(t=>`<span class="tag" style="background:${t.bg};color:${t.c}">${t.t}</span>`).join('')}
+                <span style="display:flex;align-items:center;font-size:10px;color:var(--color-text-tertiary);gap:3px;margin-left:2px">difficulty${diffDots(s.difficulty)}</span>
+              </div>
+            </div>
+            <div class="step-right">
+              <div class="check-btn ${isDone?'done':''}" id="chk-${i}" onclick="event.stopPropagation();toggleStep(${i})" title="Mark done">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <svg class="chevron" id="chv-${i}" width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="step-body" id="body-${i}">
+            <div class="divider"></div>
+            <div class="why-row">
+              <div class="why-icon" style="background:${s.bg};color:${s.color}">?</div>
+              <div class="why-text"><strong>Why this step?</strong> ${s.why}</div>
+            </div>
+            <div class="cls-grid ${colCount}">${s.classes.map(renderCls).join('')}</div>
+            <div class="concept-chips">
+              <span style="font-size:11px;color:var(--color-text-tertiary);margin-right:2px">Concepts:</span>
+              ${s.concepts.map(c=>`<span class="cc">${c}</span>`).join('')}
+            </div>
+            <div class="tip-box ${s.tip.type}">${s.tip.text}</div>
+          </div>
+        </div>
+      </div>`;
+  });
+  updateProgress();
+}
+
+function toggleBody(i) {
+  const body = document.getElementById('body-'+i);
+  const chv  = document.getElementById('chv-'+i);
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  chv.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+function toggleStep(i) {
+  if(done.has(i)) done.delete(i); else done.add(i);
+  render();
+  const bodyOpen = document.querySelectorAll('.step-body.open');
+}
+
+function updateProgress() {
+  const pct = Math.round((done.size / STEPS.length) * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('pcnt').textContent = `${done.size} / ${STEPS.length} steps done`;
+  document.getElementById('pbar').style.background = pct === 100 ? '#166534' : '#1d4ed8';
+}
+
+render();
+document.getElementById('body-0').classList.add('open');
+document.getElementById('chv-0').style.transform = 'rotate(180deg)';
+</script>
